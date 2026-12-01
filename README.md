@@ -1,8 +1,10 @@
 # SupportBrain
 
-SupportBrain is a context engineering project. I designed a knowledge base from scratch for retrieval, tested how well an AI could find the right answers in it, and I'm using those test results to improve the knowledge base and, in turn, the AI support agent built on it.
+SupportBrain is a context engineering project. Came about from my learning about the subject. I designed a knowledge base from scratch for a fictional company to test retrieval. I tested it to see how well an AI could find the right answers in it. These test results are then used to fine tune the knowledge base, which helps to have a better AI support agent, which is the goal of this. I'm learning how to fine tune your knowledge base and retrieval for better AI agents.
 
-**Status:** in progress. The knowledge base is built, the first baseline test has run, and its failures are documented. I'm now testing changes to the system one at a time.
+**Summary of results:** I wrote a seven-article support knowledge base, then tested whether search could find the right section for 22 customer questions. At first, the articles were cut into fixed-length pieces, so most pieces mixed two or three sections, and only about 60% of the text the AI received was about the question. Splitting the articles at their section headings fixed that: every piece the AI received was fully on topic, and the right section came up in the top 3 results for 20 of 22 questions, up from 15.
+
+**Author:** Ayomide Yissa ([GitHub](https://github.com/iyissa)). Every design decision is recorded in the [decision log](docs/decision-log.md).
 
 ## What you're looking at
 
@@ -28,14 +30,19 @@ Matching questions to sections turned up problems before any test ran: one quest
 **Baseline:** the articles were split into fixed-size chunks of about 190 words, regardless of where sections start and end.
 **Change 1:** each section became its own chunk.
 
-| | Correct section in the top 3 | Correct section in the top 5 |
+| | Baseline | Change 1 |
 |---|---|---|
-| Baseline | 19 of 22 questions | 21 of 22 |
-| Change 1 | 20 of 22 | 21 of 22 |
+| Correct section in the top 3 | 19 of 22 | 20 of 22 |
+| Correct section in the top 5 | 21 of 22 | 21 of 22 |
+| Correct section in the top 3, strict (the chunk must be at least half about the right section) | 15 of 22 | 20 of 22 |
+| Share of the first matching chunk that's on topic (average) | 59% | 100% |
+| Chunks that mix two or more sections | 19 of 26 | 0 of 38 |
+
+The first two rows are the measures I set before testing. The other three were added after I saw the baseline. See Limitations.
 
 (One of the 23 questions can't be answered by the knowledge base on purpose, so it's scored separately.)
 
-The baseline already found the right area for almost every question. But its chunks were bigger than most sections, so they usually mixed two or three sections together, and the AI would get a lot of unrelated text along with the answer. Splitting by section fixed that, though questions that ask two things now get split across sections. I haven't yet tested whether the improvement comes from following the article structure or just from using smaller chunks. That's the next test.
+The baseline already found the right area for almost every question. But its chunks were bigger than most sections, so they usually mixed two or three sections together, and the AI would get a lot of unrelated text along with the answer. Splitting by section fixed that, though questions that ask two things now get split across sections. For example, Q01 asks both how long you have to dispute a charge and how to file one. Change 1 still found the time-limit section first, but the steps section dropped from 1st to 5th. I haven't yet tested whether the improvement comes from following the article structure or just from using smaller chunks. That's the next test.
 
 ## What I've learned so far
 
@@ -60,6 +67,7 @@ The baseline already found the right area for almost every question. But its chu
 
 - **It's small.** Seven articles and 22 scored questions, so the results show a direction, not proof.
 - **It only tests search so far.** It checks whether the right section comes back, not whether the AI's final answer is correct. Testing the answers comes later.
+- **The strict measure was added after I saw the baseline.** Reading the baseline chunks showed most of them mixed two or three sections, so I added a stricter score and re-scored the baseline with the same settings. The original measures stay as the headline. See decision B10 in the [decision log](docs/decision-log.md).
 - **No predictions were written down before the tests.** I didn't record what I expected before running them, so I can't compare expectations with results. I'll do this for every test from now on.
 - **The set-aside questions weren't completely hidden.** They were in front of me while I designed the knowledge base. I built it around customer situations, not those questions, but I can't fully prove they had no influence.
 - **The question-to-section matches were drafted with AI,** then checked by me.
